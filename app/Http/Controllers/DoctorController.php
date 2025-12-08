@@ -13,5 +13,11 @@ class DoctorController extends Controller
         return view('doctor.details', compact('doctor'));
     }
 
+    public function index()
+    {
+        $doctors = Doctor::all(); // You can later add pagination or top-rated filter
+        return view('doctor.index', compact('doctors'));
+    }
+
 }
 

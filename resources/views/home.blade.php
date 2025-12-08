@@ -66,30 +66,36 @@
 
         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:25px; margin-top:30px;">
 
-            @for ($i = 0; $i < 6; $i++)
+            @foreach($doctors as $doctor)
             <div class="card">
-                <img src="{{ asset('assets/doctor1.png') }}" class="doctor-img">
+                @php
+                    $img = $doctor->image ?? 'doctor1.png';
+                    if (!preg_match('#^(https?://|/|assets/)#', $img)) {
+                        $img = 'assets/' . $img;
+                    }
+                @endphp
+                <img src="{{ asset($img) }}" class="doctor-img">
 
                 <div style="display:flex; gap:12px; margin-top:10px; align-items:center;">
                     <span class="badge badge-available">Available</span>
                     <span class="badge badge-experience">5+ Years Experience</span>
                 </div>
 
-                <h3 style="margin-top:10px;">Dr. Cameron Williamson</h3>
-                <p style="color:#555;">MBBS, MD-General Medicine, DNB</p>
+                <h3 style="margin-top:10px;">Dr. {{ $doctor->name }}</h3>
+                <p style="color:#555;">{{ $doctor->designation }}</p>
 
                 <div class="reg-container"gap:20px;>
-                    <span class="reg-text">® Reg No: BD 12451254</span>
+                    <span class="reg-text">® Reg No: {{ $doctor->reg_no }}</span>
                 </div>
 
-                <a href="{{ route('doctor.details', ['id' => $i + 1]) }}" class="badge badge-experience" style="display:block; margin-top:15px;">View Details</a>
+                <a href="{{ route('doctor.details', ['id' => $doctor->id]) }}" class="badge badge-experience" style="display:block; margin-top:15px;">View Details</a>
             </div>
-            @endfor
+            @endforeach
 
         </div>
 
-        <div style="text-align:center; margin-top:30px;">
-            <a class="btn">View All Doctors</a>
+        <div style="text-align:center; margin-top:30px;" class="button">
+            <a href="{{route('doctor.index')}}" class="btn">View All Doctors</a>
         </div>
     </div>
 

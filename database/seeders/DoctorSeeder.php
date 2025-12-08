@@ -14,13 +14,13 @@ class DoctorSeeder extends Seeder
     public function run(): void
     {
         Doctor::create([
-            'name' => 'Dr. Cameron Williamson',
+            'name' => 'Dr. Samiya Sultana',
             'image' => 'assets/doctor1.png',
             'designation' => 'MBBS, MD – General Medicine, DNB',
             'hospital' => 'TMSS Medical College & Rafatullah Community Hospital, Bogura',
-            'reg_no' => 'BD-124152454',
-            'availability' => 'Sunday, Monday, Thursday',
-            'fee' => 273,
+            'reg_no' => 'BD-12415589',
+            'availability' => 'Saturday, Monday, Wednesday',
+            'fee' => 1500,
         ]);
 
     }
