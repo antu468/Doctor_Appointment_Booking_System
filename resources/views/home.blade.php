@@ -81,7 +81,7 @@
                     <span class="badge badge-experience">5+ Years Experience</span>
                 </div>
 
-                <h3 style="margin-top:10px;">Dr. {{ $doctor->name }}</h3>
+                <h3 style="margin-top:10px;">{{ $doctor->name }}</h3>
                 <p style="color:#555;">{{ $doctor->designation }}</p>
 
                 <div class="reg-container"gap:20px;>

@@ -41,6 +41,13 @@
             <p><strong>Availability:</strong> {{ $doctor->availability }}</p>
             <p><strong>Fee:</strong> {{ $doctor->fee }} Taka</p>
         </div>
+
+        <div style="class:booking-right;">
+            <a href="{{ route('appointments.create', $doctor->id) }}"
+                style="background:#2563eb; padding:12px 20px; color:white; text-decoration:none; border-radius:8px; font-weight:bold;">
+                Book Appointment
+            </a>
+        </div>
     </div>
     @endforeach
 
