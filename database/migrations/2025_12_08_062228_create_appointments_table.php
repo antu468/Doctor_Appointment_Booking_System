@@ -19,6 +19,8 @@ return new class extends Migration
             $table->time('time');
             $table->string('status')->default('Pending');
             $table->timestamps();
+            $tabile->unsignedBigInteger('patient_id');
+            $table->string('reason')->nullable();
 
             $table->foreign('doctor_id')->references('id')->on('doctors')->onDelete('cascade');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');

@@ -79,16 +79,38 @@
 
     @forelse($appointments as $appoint)
         <div class="appointment-card">
-            <h5>{{ $appoint->doctor->name }}</h5>
-            <p class="text-muted">{{ $appoint->doctor->specialization }}</p>
+            <div style="display:flex; gap:20px; align-items:center;">
+                @php
+                    $img = $appoint->doctor->image ?? 'doctor1.png';
+                    if (!preg_match('#^(https?://|/|assets/)#', $img)) {
+                        $img = 'assets/' . $img;
+                    }
+                @endphp
 
-            <form method="POST" action="{{ route('cancel.appointment', $appoint->id) }}">
-                @csrf
-                <button class="cancel-btn">Cancel Appointment</button>
-            </form>
+                <div style="width:110px;">
+                    <img src="{{ asset($img) }}" width="100%" style="border-radius:8px;">
+                </div>
+
+                <div style="flex:1;">
+                    <h5 style="margin:0;">Dr. {{ $appoint->doctor->name ?? 'Doctor' }}</h5>
+                    <p class="text-muted" style="margin:4px 0;">{{ $appoint->doctor->designation ?? '' }}</p>
+                    <p class="text-muted" style="margin:4px 0;">Patient: {{ $appoint->user->name ?? '—' }}</p>
+                </div>
+
+                <div style="text-align:right; width:180px;">
+                    <div style="color:#666; font-size:13px;">Appointment Fee :</div>
+                    <div style="font-weight:700;">{{ $appoint->doctor->fee ?? '0' }} Taka + Vat</div>
+                    <div style="margin-top:12px;">
+                        <form method="POST" action="{{ route('cancel.appointment', $appoint->id) }}">
+                            @csrf
+                            <button class="cancel-btn">Cancel Appointment</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
     @empty
-        <p class="text-center text-muted">No appointments today.</p>
+        <p class="text-center text-muted">No appointments found.</p>
     @endforelse
 
 </div>

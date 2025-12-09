@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Appointment extends Model {
     protected $fillable = [
-        'user_id', 'doctor_id', 'date', 'time', 'status', 'fees'
+        'user_id', 'doctor_id', 'date', 'time', 'status', 'fees', 'patient_name'
     ];
 
     public function user()

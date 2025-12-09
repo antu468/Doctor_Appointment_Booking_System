@@ -27,13 +27,19 @@ class AppointmentController extends Controller
     {
         
         $data = $request->validate([
-            'doctor_id' => 'required|exists:doctors,id',
-            'date'      => 'required|date',
-            'time'      => 'required',
+            'doctor_id'    => 'required|exists:doctors,id',
+            'patient_name' => 'required|string|max:255',
+            'date'         => 'required|date',
+            'time'         => 'required',
+            'reason'       => 'nullable|string',
         ]);
 
-        
-        $data['id'] = auth()->id();
+        // link appointment to the authenticated user (patient) when available
+        $data['user_id'] = auth()->id() ?? null;
+        // prefer explicit patient_name from the form, fallback to auth user name
+        if (empty($data['patient_name'])) {
+            $data['patient_name'] = auth()->user()->name ?? 'Guest';
+        }
         $data['status'] = 'Pending';
 
         Appointment::create($data);
