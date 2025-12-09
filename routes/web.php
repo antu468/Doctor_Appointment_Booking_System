@@ -62,4 +62,8 @@ Route::middleware(['auth', 'doctor'])->group(function () {
     Route::get('/doctor/my-today-appointments', [DoctorController::class, 'myTodayAppointments'])
         ->name('today.appointments');
 });
+ 
+
+// Public API endpoint for the live fees chart (no auth required)
+Route::get('/api/doctors/fees', [DoctorController::class, 'feesJson'])->name('api.doctors.fees');
 

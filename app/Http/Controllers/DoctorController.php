@@ -57,6 +57,24 @@ class DoctorController extends Controller
         return view('doctor.my-today-appointments', compact('todayAppointments', 'historyAppointments', 'doctor'));
     }
 
+    /**
+     * Return all doctors' names and fees as JSON for the live chart.
+     */
+    public function feesJson()
+    {
+        $doctors = Doctor::select('name', 'fee')->get();
+
+        // Ensure we return simple arrays for the frontend
+        $data = $doctors->map(function ($d) {
+            return [
+                'name' => $d->name,
+                'fee'  => (float) ($d->fee ?? 0),
+            ];
+        });
+
+        return response()->json($data);
+    }
+
 
 }
 

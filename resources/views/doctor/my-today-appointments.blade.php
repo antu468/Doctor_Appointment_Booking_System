@@ -65,21 +65,139 @@
 
 <div class="container py-5">
 
-    <!-- Chart Section -->
-    <canvas id="appointmentsChart"></canvas>
+    <!-- Live Fees Chart (open modal) -->
+    <div class="d-flex justify-content-center mb-4">
+        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#feesChartModal">Show All Doctors Fees (Live)</button>
+    </div>
 
+    <!-- Modal -->
+    <div class="modal fade" id="feesChartModal" tabindex="-1" aria-labelledby="feesChartModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="feesChartModalLabel">All Doctors Fees (Live)</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <canvas id="feesChartCanvas" height="180"></canvas>
+            <p class="text-muted small mt-2">The chart fetches latest fees every 3 seconds and animates smoothly.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const ctx = document.getElementById('appointmentsChart');
-
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: ['Dr. Rahman','Dr. Dhaman','Dr. Singh','Dr. Hasan','Dr. Prabhakar','Dr. Subarna'],
-                datasets: [{
-                    data: [200,400,800,1600,800,1200],
-                    borderWidth: 2
-                }]
+        // Utility: fetch fees from the server endpoint
+        async function fetchFees(){
+            try {
+                const res = await fetch('/api/doctors/fees');
+                if (!res.ok) throw new Error('Network response was not ok');
+                return await res.json();
+            } catch (err) {
+                console.error('Failed to fetch fees', err);
+                return [];
             }
+        }
+
+        // Initialize an empty Chart when the modal is shown
+        let feesChart = null;
+
+        const modalEl = document.getElementById('feesChartModal');
+        modalEl.addEventListener('shown.bs.modal', async function () {
+            const ctx = document.getElementById('feesChartCanvas').getContext('2d');
+
+            // If chart already exists, don't recreate; use a filled bar chart (columns)
+            if (!feesChart) {
+                const data = await fetchFees();
+                const names = data.map(d => d.name);
+                const values = data.map(d => d.fee);
+
+                // Fixed 12-color palette (RGB) as requested (1..12)
+                const fixedColors = [
+                    'rgb(54,162,235)',   // 1st = blue
+                    'rgb(255,205,86)',   // 2nd = yellow
+                    'rgb(173,216,230)',  // 3rd = light blue
+                    'rgb(144,238,144)',  // 4th = light-green
+                    'rgb(128,128,128)',  // 5th = gray
+                    'rgb(255,165,0)',    // 6th = orange
+                    'rgb(255,205,86)',   // 7th = yellow
+                    'rgb(0,128,0)',      // 8th = green
+                    'rgb(54,162,235)',   // 9th = blue
+                    'rgb(128,128,128)',  // 10th = gray
+                    'rgb(255,165,0)',    // 11th = orange
+                    'rgb(0,0,0)'         // 12th = black
+                ];
+
+                // Use bar chart: labels = doctor names, data = fees
+                const bgColors = values.map((_, idx) => fixedColors[idx % fixedColors.length]);
+                const borderColors = bgColors;
+
+                feesChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: names,
+                        datasets: [{
+                            label: 'Fee (Taka)',
+                            data: values,
+                            backgroundColor: bgColors,
+                            borderColor: borderColors,
+                            borderWidth: 1,
+                            borderRadius: 12,
+                            barThickness: Math.max(24, Math.floor(800 / Math.max(1, names.length)))
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        animation: { duration: 700 },
+                        scales: {
+                            x: {
+                                ticks: { maxRotation: 45, minRotation: 0 },
+                                grid: { display: false }
+                            },
+                            y: { beginAtZero: true }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: ctx => `Fee: ${ctx.raw} Taka` } }
+                        }
+                    }
+                });
+            }
+        });
+
+        // Polling: update chart every 3 seconds while modal is open
+        let pollInterval = null;
+        modalEl.addEventListener('shown.bs.modal', function () {
+            // start polling
+            if (pollInterval) clearInterval(pollInterval);
+            pollInterval = setInterval(async () => {
+                const data = await fetchFees();
+                if (!data || data.length === 0) return;
+
+                const names = data.map(d => d.name);
+                const fees = data.map(d => d.fee);
+
+                // Update bar chart labels, values, and colors
+                feesChart.data.labels = names;
+                feesChart.data.datasets[0].data = fees;
+                feesChart.data.datasets[0].backgroundColor = fees.map((_, idx) => {
+                    const fixedColors = [
+                        'rgb(54,162,235)', 'rgb(255,205,86)', 'rgb(173,216,230)', 'rgb(144,238,144)',
+                        'rgb(128,128,128)', 'rgb(255,165,0)', 'rgb(255,205,86)', 'rgb(0,128,0)',
+                        'rgb(54,162,235)', 'rgb(128,128,128)', 'rgb(255,165,0)', 'rgb(0,0,0)'
+                    ];
+                    return fixedColors[idx % fixedColors.length];
+                });
+                feesChart.data.datasets[0].borderColor = feesChart.data.datasets[0].backgroundColor;
+                // adjust bar thickness when number of doctors changes
+                feesChart.data.datasets[0].barThickness = Math.max(20, Math.floor(800 / Math.max(1, names.length)));
+                feesChart.update();
+            }, 3000);
+        });
+
+        modalEl.addEventListener('hidden.bs.modal', function () {
+            if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
         });
     </script>
 
@@ -192,3 +310,6 @@
 
 </body>
 </html>
+
+
+
