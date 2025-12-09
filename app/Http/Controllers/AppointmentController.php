@@ -61,6 +61,7 @@ class AppointmentController extends Controller
         $appointments = Appointment::with('user') // load patient info
             ->where('doctor_id', $doctor->id)
             ->whereDate('date', today())
+            ->where('status', '!=', 'Cancelled')
             ->orderBy('time', 'ASC')
             ->get();
 

@@ -37,8 +37,10 @@ class AuthController extends Controller
         // Auto-create doctor profile (optional)
         if ($request->role === 'doctor') {
             Doctor::create([
-                'user_id' => $user->id,
-                'name'    => $user->name,
+                'user_id'     => $user->id,
+                'name'        => $user->name,
+                // provide a safe default designation so DB inserts don't fail
+                'designation' => $request->input('designation', 'General Practitioner'),
             ]);
         }
 
