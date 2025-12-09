@@ -39,8 +39,10 @@ class AuthController extends Controller
             Doctor::create([
                 'user_id'     => $user->id,
                 'name'        => $user->name,
-                // provide a safe default designation so DB inserts don't fail
+                // provide safe defaults so DB inserts don't fail for non-nullable columns
                 'designation' => $request->input('designation', 'General Practitioner'),
+                'hospital'    => $request->input('hospital', ''),
+                'fee'         => $request->input('fee', 0),
             ]);
         }
 
@@ -63,6 +65,19 @@ class AuthController extends Controller
 
         if (Auth::attempt($request->only('email', 'password'))) {
             if (Auth::user()->role === 'doctor') {
+                // Ensure the logged-in doctor has a linked Doctor profile.
+                $user = Auth::user();
+                if (!$user->doctor) {
+                    // Create a minimal doctor profile so middleware and pages work
+                    \App\Models\Doctor::create([
+                        'user_id' => $user->id,
+                        'name'    => $user->name,
+                        'designation' => 'General Practitioner',
+                        'hospital'    => '',
+                        'fee'     => 0,
+                    ]);
+                }
+
                 // Redirect to the doctor's today appointments page
                 return redirect()->route('today.appointments')->with('success', 'Logged in successfully.');
             } else {
