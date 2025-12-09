@@ -31,7 +31,7 @@
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}">Home</a></li>
                 @auth
-                    <li class="nav-item"><a class="nav-link" href="{{ route('today.appointments') }}">My Bookings</a></li>
+                    
                     <li class="nav-item">
                         <form method="POST" action="{{ route('logout') }}" class="d-inline">
                             @csrf
