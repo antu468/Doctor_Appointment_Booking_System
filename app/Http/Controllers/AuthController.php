@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Doctor;
 
 class AuthController extends Controller
 {
@@ -19,16 +20,27 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'name' => 'required|min:3',
-            'email' => 'required|email|unique:users',
+            'name'     => 'required|min:3',
+            'email'    => 'required|email|unique:users',
             'password' => 'required|min:6|confirmed',
+            'role'     => 'required|in:user,doctor',
         ]);
 
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
+        // Create User
+        $user = User::create([
+            'name'     => $request->name,
+            'email'    => $request->email,
             'password' => Hash::make($request->password),
+            'role'     => $request->role,   // ✔ fixed
         ]);
+
+        // Auto-create doctor profile (optional)
+        if ($request->role === 'doctor') {
+            Doctor::create([
+                'user_id' => $user->id,
+                'name'    => $user->name,
+            ]);
+        }
 
         return redirect()->route('login')->with('success', 'Account created successfully. Please login.');
     }
@@ -43,12 +55,17 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
+            'email'    => 'required|email',
             'password' => 'required|min:6',
         ]);
 
         if (Auth::attempt($request->only('email', 'password'))) {
-            return redirect('home')->with('success', 'Logged in successfully.');
+            if (Auth::user()->role === 'doctor') {
+                // Redirect to the doctor's today appointments page
+                return redirect()->route('today.appointments')->with('success', 'Logged in successfully.');
+            } else {
+                return redirect('home')->with('success', 'Logged in successfully.');
+            }
         }
 
         return back()->withErrors(['email' => 'Invalid login credentials']);

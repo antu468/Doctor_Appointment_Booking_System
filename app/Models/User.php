@@ -45,4 +45,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Appointment::class, 'doctor_id');
     }
+
+    /**
+     * If a user is a doctor, this returns the Doctor profile linked by user_id.
+     */
+    public function doctor()
+    {
+        return $this->hasOne(\App\Models\Doctor::class, 'user_id');
+    }
 }

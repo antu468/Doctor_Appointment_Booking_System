@@ -94,6 +94,9 @@
 </div>
 
 
+
+
+
 <footer style="background:#FFFFFF; padding:40px; text-align:center; color:white; margin-top:60px;">
 
     <img src="{{ asset('assets/logo.png') }}" width="120">

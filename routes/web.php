@@ -58,3 +58,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/cancel-appointment/{id}', [AppointmentController::class, 'cancel'])->name('cancel.appointment');
 });
 
+Route::middleware(['auth', 'doctor'])->group(function () {
+    Route::get('/doctor/my-today-appointments', [DoctorController::class, 'myTodayAppointments'])
+        ->name('today.appointments');
+});
+

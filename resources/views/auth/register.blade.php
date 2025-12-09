@@ -52,6 +52,15 @@
                            class="w-full border rounded px-3 py-2 focus:ring-2 focus:ring-blue-500"
                            placeholder="Confirm password">
                 </div>
+                
+                <div class="mb-4">
+                    <label class="block mb-1 font-semibold">Account Type</label>
+                    <select name="role" class="w-full border rounded px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                        <option value="user" {{ old('role', 'user') == 'user' ? 'selected' : '' }}>User (Patient)</option>
+                        <option value="doctor" {{ old('role') == 'doctor' ? 'selected' : '' }}>Doctor</option>
+                    </select>
+                </div>
+                
 
                 <button type="submit"
                         class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">

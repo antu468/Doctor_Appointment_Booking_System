@@ -9,7 +9,13 @@ class Appointment extends Model {
         'user_id', 'doctor_id', 'date', 'time', 'status', 'fees'
     ];
 
-    public function doctor() {
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function doctor()
+    {
         return $this->belongsTo(Doctor::class);
     }
 }

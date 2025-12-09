@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Doctor;
 use App\Models\Appointment;
+use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 class DoctorController extends Controller
 {
@@ -18,6 +20,31 @@ class DoctorController extends Controller
         $doctors = Doctor::all(); // You can later add pagination or top-rated filter
         return view('doctor.index', compact('doctors'));
     }
+
+    public function myTodayAppointments()
+    {
+        // 1️⃣ Current logged-in user
+        $user = Auth::user();
+
+        // 2️⃣ Corresponding doctor record
+        $doctor = Doctor::where('user_id', $user->id)->first();
+
+        if (!$doctor) {
+            return redirect()->back()->with('error', 'Doctor profile not found.');
+        }
+
+        // 3️⃣ Today's date
+        $today = Carbon::today();
+
+        // 4️⃣ Fetch today's appointments for this doctor
+        $appointments = Appointment::where('doctor_id', $doctor->id)
+                                   ->whereDate('date', $today)
+                                   ->get();
+
+        // 5️⃣ Pass appointments to view
+        return view('doctor.my-today-appointments', compact('appointments'));
+    }
+
 
 }
 

@@ -14,11 +14,14 @@ return new class extends Migration
         Schema::create('appointments', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('doctor_id');
-            $table->string('patient_name');
+            $table->unsignedBigInteger('user_id');
             $table->date('date');
-            $table->string('time');
-            $table->string('reason')->nullable();
+            $table->time('time');
+            $table->string('status')->default('Pending');
             $table->timestamps();
+
+            $table->foreign('doctor_id')->references('id')->on('doctors')->onDelete('cascade');
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 
