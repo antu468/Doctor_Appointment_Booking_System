@@ -36,13 +36,23 @@ class DoctorController extends Controller
         // 3️⃣ Today's date
         $today = Carbon::today();
 
-        // 4️⃣ Fetch today's appointments for this doctor
-        $appointments = Appointment::where('doctor_id', $doctor->id)
-                                   ->whereDate('date', $today)
-                                   ->get();
+        // 4️⃣ Fetch today's appointments for this doctor (eager-load patient)
+        $todayAppointments = Appointment::with('user', 'doctor')
+                       ->where('doctor_id', $doctor->id)
+                       ->whereDate('date', $today)
+                       ->orderBy('time', 'asc')
+                       ->get();
 
-        // 5️⃣ Pass appointments to view
-        return view('doctor.my-today-appointments', compact('appointments'));
+        // 5️⃣ Also fetch recent booking history for this doctor (last 20)
+        $historyAppointments = Appointment::with('user', 'doctor')
+                        ->where('doctor_id', $doctor->id)
+                        ->orderBy('date', 'desc')
+                        ->orderBy('time', 'desc')
+                        ->limit(20)
+                        ->get();
+
+        // 6️⃣ Pass appointments to view
+        return view('doctor.my-today-appointments', compact('todayAppointments', 'historyAppointments', 'doctor'));
     }
 
 

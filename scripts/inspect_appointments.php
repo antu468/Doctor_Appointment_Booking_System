@@ -22,6 +22,9 @@ try {
     $max = $db->selectOne('SELECT MAX(id) as max_id FROM appointments');
     echo "MAX ID:\n";
     print_r($max);
+    $rows = $db->select('SELECT id, doctor_id, user_id, patient_name, date, time, status FROM appointments ORDER BY id DESC LIMIT 50');
+    echo "ROWS (latest 50):\n";
+    print_r($rows);
 } catch (Exception $e) {
     echo 'ERROR: ' . $e->getMessage() . PHP_EOL;
 }

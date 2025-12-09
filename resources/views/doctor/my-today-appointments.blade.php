@@ -3,42 +3,51 @@
 <head>
     <title>My Today Appointments</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <style>
-        body {
-            font-family: "Inter", sans-serif;
-            background: #f5f5f5;
-        }
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+        body { background: #fafafa; font-family: Arial, sans-serif; }
         .appointment-card {
-            border: 1px solid #ddd;
+            border: 1px solid #eee;
             border-radius: 12px;
             background: #fff;
-            padding: 20px;
-            margin-bottom: 15px;
+            padding: 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
-        .cancel-btn {
-            border: 1px solid red;
-            background: #fff;
-            color: red;
-            border-radius: 30px;
-            padding: 8px 16px;
-        }
-        .cancel-btn:hover {
-            background: red;
-            color: #fff;
-        }
-        canvas {
-            background: #fff;
-            border-radius: 12px;
-            padding: 10px;
-        }
-    </style>
-</head>
 
-<body>
+        .card-top { display:flex; justify-content:space-between; align-items:center; gap:16px }
+        .doctor-info { display:flex; gap:12px; align-items:center }
+        .doctor-meta { line-height:1.1 }
+        .doctor-meta h5 { margin:0; font-size:15px }
+        .doctor-meta p { margin:4px 0 0 0; color:#6b7280; font-size:13px }
+
+        .fee { text-align:right; color:#6b7280; font-size:13px }
+        .fee .amount { font-weight:700; color:#111 }
+
+        .cancel-btn {
+            display:block;
+            width:100%;
+            border-radius:28px;
+            padding:10px 12px;
+            color:#ef4444;
+            border:1px solid rgba(239,68,68,0.2);
+            background:transparent;
+            font-weight:600;
+            text-align:center;
+        }
+        .cancel-btn:hover { background:#ef4444; color:#fff; border-color:#ef4444 }
+
+        footer { background:#fff; padding:40px 10px; text-align:center; margin-top:60px }
+        nav a { color:#000; text-decoration:none; margin:0 12px }
+    </style>
+    
+
+</head>                  
 
 <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
     <img src="{{ asset('assets/logo.png') }}" width="130">
@@ -77,7 +86,45 @@
     <h3 class="text-center mt-5">My Today Appointments</h3>
     <p class="text-center text-muted">Only appointments scheduled for today are shown here.</p>
 
-    @forelse($appointments as $appoint)
+    @php
+        // Support both controller variants: prefer $todayAppointments if present, otherwise $appointments
+        $todayList = ${'todayAppointments'} ?? ($appointments ?? collect());
+    @endphp
+    
+    @forelse($todayList as $appoint)
+            <div class="appointment-card">
+                <div class="card-left">
+                
+
+                <div style="width:86px;border-radius:8px;object-fit:cover;"></div>
+                <div class="doctor-meta">
+                    <h5> {{ $appoint->doctor->name ?? 'Doctor' }}</h5>
+                    <p>{{ $appoint->doctor->designation ?? '' }}</p>
+                </div>
+                <div class="fee">
+                    <div>Appointment Fee :</div>
+                    <div class="amount">{{ $appoint->doctor->fee ?? '0' }} Taka + Vat</div>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ route('cancel.appointment', $appoint->id) }}">
+                @csrf
+                <button type="submit" class="cancel-btn mt-2">Cancel Appointment</button>
+            </form>
+            
+
+            
+        </div>
+    @empty
+        <p class="text-center text-muted">No appointments found for today.</p>
+    @endforelse
+
+
+    @php
+        $historyList = ${'historyAppointments'} ?? collect();
+    @endphp
+
+    @forelse($historyList as $appoint)
         <div class="appointment-card">
             <div style="display:flex; gap:20px; align-items:center;">
                 @php
@@ -94,7 +141,8 @@
                 <div style="flex:1;">
                     <h5 style="margin:0;">Dr. {{ $appoint->doctor->name ?? 'Doctor' }}</h5>
                     <p class="text-muted" style="margin:4px 0;">{{ $appoint->doctor->designation ?? '' }}</p>
-                    <p class="text-muted" style="margin:4px 0;">Patient: {{ $appoint->user->name ?? '—' }}</p>
+                    <p class="text-muted" style="margin:4px 0;">Patient: {{ $appoint->user->name ?? ($appoint->patient_name ?? '—') }}</p>
+                    <p class="text-muted" style="margin:4px 0;">Date: {{ $appoint->date }} &middot; Time: {{ $appoint->time }}</p>
                 </div>
 
                 <div style="text-align:right; width:180px;">
@@ -110,7 +158,7 @@
             </div>
         </div>
     @empty
-        <p class="text-center text-muted">No appointments found.</p>
+     
     @endforelse
 
 </div>
